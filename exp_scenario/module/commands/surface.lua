@@ -39,7 +39,7 @@ commands.clear_ground_items = Commands.new("clear-ground-items", { "exp-commands
             name = "iron-chest",
         }
         local player_name = format_player_name(player)
-        game.print{ "exp-commands_surface.items", player_name, surface.localised_name }
+        game.print{ "exp-commands_surface.items", player_name, {surface.localised_name} }
     end)
 
 --- Clear all blueprints on a surface
