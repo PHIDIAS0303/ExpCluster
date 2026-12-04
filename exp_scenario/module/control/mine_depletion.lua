@@ -123,18 +123,21 @@ end
 --- @param entity LuaEntity
 local function try_reconstruct_fluid(entity)
     if not config.fluid then return end
-
     if entity.fluids_count == 0 then return end
 
     -- Build pipes if the miner used fluid
     local position = entity.position
+    local pos_x = position.x
+    local pos_y = position.y
     local surface = entity.surface
-    local create_entity_position = { x = position.x, y = position.y }
+    local create_entity_position = { x = pos_x, y = pos_y }
     local create_entity_param = { name = "entity-ghost", inner_name = "pipe", force = entity.force, position = create_entity_position }
     local create_entity = surface.create_entity
     create_entity(create_entity_param)
     
     local fluidbox_neighbours = entity.fluidbox_neighbours
+    if not fluidbox_neighbours then return end
+
     local points = {}
     local points_placed = {}
 
@@ -146,14 +149,17 @@ local function try_reconstruct_fluid(entity)
 
     -- points to origin
     for _, p in pairs(points) do
-        -- first, align x
-        if position.x ~= p.x then
-            create_entity_param.position.y = p.y
+        local p_x = p.x
+        local p_y = p.y
 
-            for x = min(p.x, position.x) + 1, max(p.x, position.x) - 1 do
+        -- first, align x
+        if pos_x ~= p_x then
+            create_entity_param.position.y = p_y
+
+            for x = min(p_x, pos_x) + 1, max(p_x, pos_x) - 1 do
                 if not points_placed[x] then points_placed[x] = {} end
-                if not points_placed[x] and not points_placed[x][p.y] then
-                    points_placed[x][p.y] = true
+                if not points_placed[x] and not points_placed[x][p_y] then
+                    points_placed[x][p_y] = true
                     create_entity_param.position.x = x
                     create_entity(create_entity_param)
                 end
@@ -161,13 +167,13 @@ local function try_reconstruct_fluid(entity)
         end
 
         -- then, align y
-        if position.y ~= p.y then
-            create_entity_param.position.x = p.x
+        if pos_y ~= p_y then
+            create_entity_param.position.x = pos_x
 
-            for y = min(p.y, position.y) + 1, max(p.y, position.y) - 1 do
-                if not points_placed[p.x] then points_placed[p.x] = {} end
-                if not points_placed[p.x] and not points_placed[p.x][y] then
-                    points_placed[p.x][y] = true
+            for y = min(p_y, pos_y) + 1, max(p.y, pos_y) - 1 do
+                if not points_placed[pos_x] then points_placed[pos_x] = {} end
+                if not points_placed[pos_x] and not points_placed[pos_x][y] then
+                    points_placed[pos_x][y] = true
                     create_entity_param.position.y = y
                     create_entity(create_entity_param)
                 end
