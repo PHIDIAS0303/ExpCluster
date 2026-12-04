@@ -136,9 +136,7 @@ local function try_reconstruct_fluid(entity)
     create_entity(create_entity_param)
     
     local fluidbox_neighbours = entity.fluidbox_neighbours
-    game.print("A")
     if not fluidbox_neighbours then return end
-    game.print("B")
 
     local points = {}
     local points_placed = {}
@@ -149,8 +147,6 @@ local function try_reconstruct_fluid(entity)
         end
     end
 
-    game.print(#points)
-
     -- points to origin
     for _, p in pairs(points) do
         local p_x = p.x
@@ -158,13 +154,13 @@ local function try_reconstruct_fluid(entity)
 
         -- first, align x
         if pos_x ~= p_x then
-            create_entity_param.position.y = p_y
+            create_entity_position.y = p_y
 
             for x = min(p_x, pos_x) + 1, max(p_x, pos_x) - 1 do
                 if not points_placed[x] then points_placed[x] = {} end
                 if not points_placed[x] and not points_placed[x][p_y] then
                     points_placed[x][p_y] = true
-                    create_entity_param.position.x = x
+                    create_entity_position.x = x
                     create_entity(create_entity_param)
                 end
             end
@@ -172,20 +168,18 @@ local function try_reconstruct_fluid(entity)
 
         -- then, align y
         if pos_y ~= p_y then
-            create_entity_param.position.x = pos_x
+            create_entity_position.x = pos_x
 
             for y = min(p_y, pos_y) + 1, max(p.y, pos_y) - 1 do
                 if not points_placed[pos_x] then points_placed[pos_x] = {} end
                 if not points_placed[pos_x] and not points_placed[pos_x][y] then
                     points_placed[pos_x][y] = true
-                    create_entity_param.position.y = y
+                    create_entity_position.y = y
                     create_entity(create_entity_param)
                 end
             end
         end
     end
-    
-    game.print("C")
 
     --[[
     -- Find all the entities to connect to
@@ -217,28 +211,28 @@ local function try_reconstruct_fluid(entity)
     if pos_x then
         create_entity_position.y = floor(position.y)
         for x = position.x + 1, bounding_box.right_bottom.x do
-            create_entity_param.position.x = x
+            create_entity_position.x = x
             create_entity(create_entity_param)
         end
     end
     if neg_x then
         create_entity_position.y = floor(position.y)
         for x = floor(bounding_box.left_top.x), floor(position.x - 1) do
-            create_entity_param.position.x = x
+            create_entity_position.x = x
             create_entity(create_entity_param)
         end
     end
     if pos_y then
         create_entity_position.x = floor(position.x)
         for y = floor(position.y + 1), floor(bounding_box.right_bottom.y) do
-            create_entity_param.position.y = y
+            create_entity_position.y = y
             create_entity(create_entity_param)
         end
     end
     if neg_y then
         create_entity_position.x = floor(position.x)
         for y = floor(bounding_box.left_top.y), floor(position.y - 1) do
-            create_entity_param.position.y = y
+            create_entity_position.y = y
             create_entity(create_entity_param)
         end
     end
