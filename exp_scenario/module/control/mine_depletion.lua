@@ -26,6 +26,7 @@ local order_deconstruction_async =
 local function get_drop_chest(entity)
     -- First check the direct drop target
     local target = entity.drop_target
+
     if target and (target.type == "container" or target.type == "logistic-container" or target.type == "infinity-container") then
         return target
     end
@@ -67,11 +68,12 @@ end
 --- Check if an output chest should be deconstructed
 --- @param entity LuaEntity
 local function try_deconstruct_output_chest(entity)
+    if not config.chest then return end
+
     -- Get a valid chest as the target
     local target = get_drop_chest(entity)
-    if not target or prevent_deconstruction(target) then
-        return
-    end
+
+    if not target or prevent_deconstruction(target) then return end
 
     -- Get all adjacent mining drills and inserters
     local target_position = target.position
@@ -86,9 +88,7 @@ local function try_deconstruct_output_chest(entity)
 
     -- Check if any other entity is using this chest
     for _, other in ipairs(entities) do
-        if other ~= entity and get_drop_chest(other) == target then
-            return
-        end
+        if other ~= entity and get_drop_chest(other) == target then return end
     end
 
     -- Deconstruct the chest
@@ -98,72 +98,31 @@ end
 --- Check if beacon should be deconstructed
 --- @param entity LuaEntity
 local function try_deconstruct_nearby_beacon(entity)
+    if not config.beacon then return end
+
     -- Get a valid chest as the target
     local beacons = entity.get_beacons()
-    local beacon_in_use = false
 
     -- if beacon is not supported
-    if not beacons then
-        return
-    end
+    if not beacons then return end
 
     for _, b in pairs(beacons) do
-        if not b.to_be_deconstructed() then
-            for _, r in pairs(b.get_beacon_effect_receivers()) do
-                if r ~= entity then
-                    if not r.to_be_deconstructed() then
-                        beacon_in_use = true
-                        break
-                    end
-                end
-            end
-
-            -- Deconstruct the beacon
-            if not beacon_in_use then
+        if not prevent_deconstruction(b) then
+            local r = b.get_beacon_effect_receivers()
+            if #r == 1 and r[1] == entity then
+                -- deconstruct the beacon
                 order_deconstruction_async:start_after(10, b)
             end
         end
     end
 end
 
---- Check if a miner should be deconstructed
+--- Try to reconstruct fluid system
 --- @param entity LuaEntity
-local function try_deconstruct_miner(entity)
-    -- Check if the miner should be deconstructed
-    if prevent_deconstruction(entity) then
-        return
-    end
+local function try_reconstruct_fluid(entity)
+    if not config.fluid then return end
 
-    -- Check if there are any resources remaining for the miner
-    local surface = entity.surface
-    local resources = surface.find_entities_filtered{
-        type = "resource",
-        area = entity.mining_area,
-    }
-
-    for _, resource in ipairs(resources) do
-        if resource.amount > 0 then
-            return
-        end
-    end
-
-    -- Deconstruct the miner
-    order_deconstruction_async:start_after(10, entity)
-
-    -- Try deconstruct the output chest
-    if config.chest then
-        try_deconstruct_output_chest(entity)
-    end
-
-    -- Try deconstruct the beacon
-    if config.beacon then
-        try_deconstruct_nearby_beacon(entity)
-    end
-
-    -- Skip pipe build if not required
-    if not config.fluid or entity.fluids_count > 1 then
-        return
-    end
+    if entity.fluids_count == 0 then return end
 
     -- Build pipes if the miner used fluid
     local position = entity.position
@@ -228,6 +187,32 @@ local function try_deconstruct_miner(entity)
     end
 end
 
+--- Check if a miner should be deconstructed
+--- @param entity LuaEntity
+local function try_deconstruct_miner(entity)
+    -- Check if the miner should be deconstructed
+    if prevent_deconstruction(entity) then return end
+
+    -- Check if there are any resources remaining for the miner
+    local surface = entity.surface
+    local resources = surface.find_entities_filtered{
+        type = "resource",
+        area = entity.mining_area,
+    }
+
+    for _, resource in ipairs(resources) do
+        if resource.amount > 0 then return end
+    end
+
+    -- Deconstruct the miner
+    order_deconstruction_async:start_after(10, entity)
+
+    -- Try handle the output chest, beacon, and fluid
+    try_deconstruct_output_chest(entity)
+    try_deconstruct_nearby_beacon(entity)
+    try_reconstruct_fluid(entity)
+end
+
 local max_quality = ""
 
 for _, q in pairs(prototypes.quality) do
@@ -240,7 +225,10 @@ end
 local max_mining_radius = 0
 for _, proto in pairs(prototypes.get_entity_filtered{ { filter = "type", type = "mining-drill" } }) do
     if proto.mining_drill_radius then
-        max_mining_radius = math.max(assert(proto.get_mining_drill_radius(max_quality)), max_mining_radius)
+        max_mining_radius = math.max(
+            assert(proto.get_mining_drill_radius(max_quality)),
+            max_mining_radius
+        )
     end
 end
 
@@ -248,9 +236,8 @@ end
 --- @param event EventData.on_resource_depleted
 local function on_resource_depleted(event)
     local resource = event.entity
-    if resource.prototype.infinite_resource then
-        return
-    end
+
+    if resource.prototype.infinite_resource then return end
 
     -- Find all mining drills within the area
     local position = resource.position
