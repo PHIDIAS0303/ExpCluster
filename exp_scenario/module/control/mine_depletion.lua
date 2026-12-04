@@ -136,7 +136,9 @@ local function try_reconstruct_fluid(entity)
     create_entity(create_entity_param)
     
     local fluidbox_neighbours = entity.fluidbox_neighbours
+    game.print("A")
     if not fluidbox_neighbours then return end
+    game.print("B")
 
     local points = {}
     local points_placed = {}
@@ -146,6 +148,8 @@ local function try_reconstruct_fluid(entity)
             table.insert(points, e_n.position)
         end
     end
+
+    game.print(#points)
 
     -- points to origin
     for _, p in pairs(points) do
@@ -180,6 +184,8 @@ local function try_reconstruct_fluid(entity)
             end
         end
     end
+    
+    game.print("C")
 
     --[[
     -- Find all the entities to connect to
