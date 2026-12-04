@@ -160,8 +160,8 @@ local function try_reconstruct_fluid(entity)
             
             local p_y = floor(p.y)
             p_y = p_y +
-                (p_y == max_restriction.ly and 1 or 0) +
-                (p_y == max_restriction.ry and -1 or 0)
+                (p_y == max_restriction.ly and -1 or 0) +
+                (p_y == max_restriction.ry and 1 or 0)
 
             points_placed[p_x .. "," .. p_y] = true
             
