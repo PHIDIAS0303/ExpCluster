@@ -127,8 +127,8 @@ local function try_reconstruct_fluid(entity)
 
     -- Build pipes if the miner used fluid
     local position = entity.position
-    local pos_x = position.x
-    local pos_y = position.y
+    local pos_x = floor(position.x)
+    local pos_y = floor(position.y)
     local surface = entity.surface
     local create_entity_position = { x = pos_x, y = pos_y }
     local create_entity_param = { name = "entity-ghost", inner_name = "pipe", force = entity.force, position = create_entity_position }
@@ -149,8 +149,8 @@ local function try_reconstruct_fluid(entity)
 
     -- points to origin
     for _, p in pairs(points) do
-        local p_x = p.x
-        local p_y = p.y
+        local p_x = floor(p.x)
+        local p_y = floor(p.y)
 
         -- first, align x
         if pos_x ~= p_x then
