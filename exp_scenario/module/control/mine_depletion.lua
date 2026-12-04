@@ -144,10 +144,10 @@ local function try_reconstruct_fluid(entity)
 
     local bounding_box = entity.bounding_box
     local max_restriction = {
-        lx = floor(bounding_box.left_top.x),
-        ly = floor(bounding_box.left_top.y),
-        rx = floor(bounding_box.right_bottom.x),
-        ry = floor(bounding_box.right_bottom.y),
+        lx = floor(bounding_box.left_top.x) - 1,
+        ly = floor(bounding_box.left_top.y) - 1,
+        rx = floor(bounding_box.right_bottom.x) + 1,
+        ry = floor(bounding_box.right_bottom.y) + 1,
     }
 
     -- points to origin
