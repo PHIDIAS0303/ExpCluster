@@ -158,16 +158,9 @@ local function try_reconstruct_fluid(entity)
             local p_x = floor(p.x)
             local p_y = floor(p.y)
 
-            p_x = p_x +
-                (p_x == max_restriction.lx and 1 or 0) +
-                (p_x == max_restriction.rx and -1 or 0)
-            p_y = p_y +
-                (p_y == max_restriction.ly and 1 or 0) +
-                (p_y == max_restriction.ry and -1 or 0)
-
             points_placed[p_x .. "," .. p_y] = true
-            
-            if p_x ~= pos_x then
+
+            if p_x - max_restriction.lx <= 1 or p_x - max_restriction.rx <= 1 then
                 create_entity_param.position.y = p_y
 
                 for x = min(p_x, pos_x), max(p_x, pos_x) do
@@ -189,9 +182,8 @@ local function try_reconstruct_fluid(entity)
                         create_entity(create_entity_param)
                     end
                 end
-            end
-
-            if p_y ~= pos_y then
+                
+            elseif p_y - max_restriction.ly <= 1 or p_y - max_restriction.ry <= 1 then
                 create_entity_param.position.x = pos_x
 
                 for y = min(p_y, pos_y), max(p_y, pos_y) do
