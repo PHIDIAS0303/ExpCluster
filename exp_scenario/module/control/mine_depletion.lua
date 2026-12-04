@@ -148,7 +148,7 @@ local function try_reconstruct_fluid(entity)
         lx = ceil(pos_x - half_tile_width),
         rx = floor(pos_x + half_tile_width),
         ly = ceil(pos_y + half_tile_height),
-        ry = floor(pos_y - half_tile_height),
+        ry = ceil(pos_y - half_tile_height),
     }
 
     game.print(helpers.table_to_json(max_restriction))
@@ -160,8 +160,6 @@ local function try_reconstruct_fluid(entity)
             local p_x = floor(p.x)
             local p_y = floor(p.y)
 
-            game.print("1:" .. p_x .. "," .. p_y)
-
             p_x = p_x +
                 (p_x == max_restriction.lx and 1 or 0) +
                 (p_x == max_restriction.rx and -1 or 0)
@@ -169,7 +167,10 @@ local function try_reconstruct_fluid(entity)
                 (p_y == max_restriction.ly and -1 or 0) +
                 (p_y == max_restriction.ry and 1 or 0)
 
-            game.print("-2:" ..p_x .. "," .. p_y)
+            if floor(p.x) ~= p_x or floor(p.y) ~= p_y then
+                game.print(p_x .. "," .. p_y)
+            end
+
             points_placed[p_x .. "," .. p_y] = true
             
             -- first, align x
