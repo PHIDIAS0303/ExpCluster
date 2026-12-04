@@ -142,13 +142,12 @@ local function try_reconstruct_fluid(entity)
         [pos_x .. "," .. pos_y] = true
     }
 
-    local half_tile_height = ceil(entity.tile_height / 2)
-    local half_tile_width = ceil(entity.tile_width / 2)
+    local bounding_box = entity.bounding_box
     local max_restriction = {
-        lx = pos_x - half_tile_width,
-        ly = pos_y - half_tile_height,
-        rx = pos_x + half_tile_width,
-        ry = pos_y + half_tile_height,
+        lx = floor(bounding_box.left_top.x),
+        ly = floor(bounding_box.left_top.y),
+        rx = floor(bounding_box.right_bottom.x),
+        ry = floor(bounding_box.right_bottom.y),
     }
 
     -- points to origin
@@ -160,7 +159,7 @@ local function try_reconstruct_fluid(entity)
             points_placed[p_x .. "," .. p_y] = true
 
             if (p_x == max_restriction.lx or p_x == max_restriction.rx)
-            and (p_y ~= max_restriction.ly or p_y ~= max_restriction.ry) then
+            and not (p_y == max_restriction.ly or p_y == max_restriction.ry) then
                 create_entity_param.position.y = p_y
 
                 for x = min(p_x, pos_x) + (p_x == max_restriction.lx and 1 or 0), max(p_x, pos_x) + (p_x == max_restriction.rx and -1 or 0) do
