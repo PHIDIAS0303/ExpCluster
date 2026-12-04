@@ -189,7 +189,7 @@ local function try_reconstruct_fluid(entity)
             else
                 create_entity_param.position.x = pos_x
 
-                for y = min(p_y, pos_y) + (max_restriction.ly and -1 or 0), max(p_y, pos_y) + (max_restriction.ry and 1 or 0) do
+                for y = min(p_y, pos_y) + (max_restriction.ly and 1 or 0), max(p_y, pos_y) + (max_restriction.ry and -1 or 0) do
                     local pn = pos_x .. "," .. y
                     if not points_placed[pn] then
                         points_placed[pn] = true
