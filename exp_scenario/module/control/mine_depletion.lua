@@ -151,8 +151,8 @@ local function try_reconstruct_fluid(entity)
             create_entity_param.position.y = p.y
 
             for x = min(p.x, position.x) + 1, max(p.x, position.x) - 1 do
+                if not points_placed[x] then points_placed[x] = {} end
                 if not points_placed[x] and not points_placed[x][p.y] then
-                    if not points_placed[x] then points_placed[x] = {} end
                     points_placed[x][p.y] = true
                     create_entity_param.position.x = x
                     create_entity(create_entity_param)
@@ -165,8 +165,8 @@ local function try_reconstruct_fluid(entity)
             create_entity_param.position.x = p.x
 
             for y = min(p.y, position.y) + 1, max(p.y, position.y) - 1 do
+                if not points_placed[p.x] then points_placed[p.x] = {} end
                 if not points_placed[p.x] and not points_placed[p.x][y] then
-                    if not points_placed[p.x] then points_placed[p.x] = {} end
                     points_placed[p.x][y] = true
                     create_entity_param.position.y = y
                     create_entity(create_entity_param)
