@@ -143,10 +143,10 @@ local function try_reconstruct_fluid(entity)
 
     local bounding_box = entity.bounding_box
     local max_restriction = {
-        lx = bounding_box.left_top.x,
-        ly = bounding_box.left_top.y,
-        rx = bounding_box.right_bottom.x,
-        ry = bounding_box.right_bottom.y,
+        lx = floor(bounding_box.left_top.x),
+        ly = floor(bounding_box.left_top.y),
+        rx = floor(bounding_box.right_bottom.x),
+        ry = floor(bounding_box.right_bottom.y),
     }
 
     game.print(helpers.table_to_json(max_restriction))
