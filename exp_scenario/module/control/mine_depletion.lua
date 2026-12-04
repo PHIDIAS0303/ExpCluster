@@ -11,6 +11,8 @@ local feature, config = Feature.register("mine_depletion", {
     beacon = true, -- When true, checks for for beacon when removing miners
 })
 
+local min = math.min
+local max = math.max
 local floor = math.floor
 
 --- Orders the deconstruction of an entity by its own force
@@ -131,7 +133,49 @@ local function try_reconstruct_fluid(entity)
     local create_entity_param = { name = "entity-ghost", inner_name = "pipe", force = entity.force, position = create_entity_position }
     local create_entity = surface.create_entity
     create_entity(create_entity_param)
+    
+    local fluidbox_neighbours = entity.fluidbox_neighbours
+    local points = {}
+    local points_placed = {}
 
+    for _, i in pairs(fluidbox_neighbours) do
+        for _, e_n in pairs(i) do
+            table.insert(points, e_n.position)
+        end
+    end
+
+    -- points to origin
+    for _, p in pairs(points) do
+        -- first, align x
+        if position.x ~= p.x then
+            create_entity_param.position.y = p.y
+
+            for x = min(p.x, position.x) + 1, max(p.x, position.x) - 1 do
+                if not points_placed[x] and not points_placed[x][p.y] then
+                    if not points_placed[x] then points_placed[x] = {} end
+                    points_placed[x][p.y] = true
+                    create_entity_param.position.x = x
+                    create_entity(create_entity_param)
+                end
+            end
+        end
+
+        -- then, align y
+        if position.y ~= p.y then
+            create_entity_param.position.x = p.x
+
+            for y = min(p.y, position.y) + 1, max(p.y, position.y) - 1 do
+                if not points_placed[p.x] and not points_placed[p.x][y] then
+                    if not points_placed[p.x] then points_placed[p.x] = {} end
+                    points_placed[p.x][y] = true
+                    create_entity_param.position.y = y
+                    create_entity(create_entity_param)
+                end
+            end
+        end
+    end
+
+    --[[
     -- Find all the entities to connect to
     local bounding_box = entity.bounding_box
     local search_area = {
@@ -161,57 +205,62 @@ local function try_reconstruct_fluid(entity)
     if pos_x then
         create_entity_position.y = floor(position.y)
         for x = position.x + 1, bounding_box.right_bottom.x do
-            create_entity_position.x = x
+            create_entity_param.position.x = x
             create_entity(create_entity_param)
         end
     end
     if neg_x then
         create_entity_position.y = floor(position.y)
         for x = floor(bounding_box.left_top.x), floor(position.x - 1) do
-            create_entity_position.x = x
+            create_entity_param.position.x = x
             create_entity(create_entity_param)
         end
     end
     if pos_y then
         create_entity_position.x = floor(position.x)
         for y = floor(position.y + 1), floor(bounding_box.right_bottom.y) do
-            create_entity_position.y = y
+            create_entity_param.position.y = y
             create_entity(create_entity_param)
         end
     end
     if neg_y then
         create_entity_position.x = floor(position.x)
         for y = floor(bounding_box.left_top.y), floor(position.y - 1) do
-            create_entity_position.y = y
+            create_entity_param.position.y = y
             create_entity(create_entity_param)
         end
     end
+    ]]
 end
 
 --- Check if a miner should be deconstructed
 --- @param entity LuaEntity
-local function try_deconstruct_miner(entity)
-    -- Check if the miner should be deconstructed
-    if prevent_deconstruction(entity) then return end
+local try_deconstruct_miner =
+    Async.register(function(entity)
+        --- @cast entity LuaEntity
+        -- Check if the miner should be deconstructed
+        if prevent_deconstruction(entity) then return end
 
-    -- Check if there are any resources remaining for the miner
-    local resources = entity.surface.find_entities_filtered{
-        type = "resource",
-        area = entity.mining_area,
-    }
+        -- Check if there are any resources remaining for the miner
+        local resources = entity.surface.find_entities_filtered{
+            type = "resource",
+            area = entity.mining_area,
+        }
 
-    for _, resource in ipairs(resources) do
-        if resource.amount > 0 then return end
-    end
+        if entity.status ~= defines.entity_status.no_minable_resources then
+            for _, resource in ipairs(resources) do
+                if resource.amount > 0 then return end
+            end
+        end
 
-    -- Deconstruct the miner
-    order_deconstruction_async:start_after(10, entity)
+        -- Deconstruct the miner
+        order_deconstruction_async:start_after(10, entity)
 
-    -- Try handle the output chest, beacon, and fluid
-    try_deconstruct_output_chest(entity)
-    try_deconstruct_nearby_beacon(entity)
-    try_reconstruct_fluid(entity)
-end
+        -- Try handle the output chest, beacon, and fluid
+        try_deconstruct_output_chest(entity)
+        try_deconstruct_nearby_beacon(entity)
+        try_reconstruct_fluid(entity)
+    end)
 
 local max_quality = ""
 
@@ -256,7 +305,7 @@ local function on_resource_depleted(event)
         local dx = math.abs(drill_position.x - position.x)
         local dy = math.abs(drill_position.y - position.y)
         if dx <= radius and dy <= radius then
-            try_deconstruct_miner(drill)
+            try_deconstruct_miner:start_after(10, drill)
         end
     end
 end
