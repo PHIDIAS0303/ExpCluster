@@ -147,8 +147,8 @@ local function try_reconstruct_fluid(entity)
     local max_restriction = {
         lx = ceil(pos_x - half_tile_width),
         rx = floor(pos_x + half_tile_width),
-        ly = ceil(pos_y + half_tile_height),
-        ry = ceil(pos_y - half_tile_height),
+        ly = ceil(pos_y - half_tile_height),
+        ry = ceil(pos_y + half_tile_height),
     }
 
     game.print(helpers.table_to_json(max_restriction))
