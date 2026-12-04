@@ -13,6 +13,7 @@ local feature, config = Feature.register("mine_depletion", {
 
 local min = math.min
 local max = math.max
+local ceil = math.ceil
 local floor = math.floor
 
 --- Orders the deconstruction of an entity by its own force
@@ -145,11 +146,9 @@ local function try_reconstruct_fluid(entity)
     local max_restriction = {
         lx = floor(bounding_box.left_top.x),
         ly = floor(bounding_box.left_top.y),
-        rx = floor(bounding_box.right_bottom.x),
-        ry = floor(bounding_box.right_bottom.y),
+        rx = ceil(bounding_box.right_bottom.x),
+        ry = ceil(bounding_box.right_bottom.y),
     }
-
-    game.print(helpers.table_to_json(max_restriction))
 
     -- points to origin
     for _, i in pairs(fluidbox_neighbours) do
@@ -157,7 +156,6 @@ local function try_reconstruct_fluid(entity)
             local p = e_n.position
             local p_x = floor(p.x)
             local p_y = floor(p.y)
-            game.print(p_x .. "," .. p_y)
 
             p_x = p_x +
                 (p_x == max_restriction.lx and 1 or 0) +
