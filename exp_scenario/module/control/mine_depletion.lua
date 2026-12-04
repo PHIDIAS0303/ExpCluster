@@ -155,31 +155,28 @@ local function try_reconstruct_fluid(entity)
         points_placed[p_x .. "," .. p_y] = true
 
         -- first, align x
-        if pos_x ~= p_x then
-            create_entity_param.position.y = p_y
+        -- left or right
+        create_entity_param.position.y = p_y
 
-            -- left or right
-            for x = min(p_x + 1, pos_x), max(p_x - 1, pos_x) do
-                local p = x .. "," .. p_y
-                if not points_placed[p] then
-                    points_placed[p] = true
-                    create_entity_param.position.x = x
-                    create_entity(create_entity_param)
-                end
+        for x = min(p_x + 1, pos_x), max(p_x - 1, pos_x) do
+            local p = x .. "," .. p_y
+            if not points_placed[p] then
+                points_placed[p] = true
+                create_entity_param.position.x = x
+                create_entity(create_entity_param)
             end
         end
 
         -- then, align y
-        if pos_y ~= p_y then
-            create_entity_param.position.x = pos_x
+        -- top or bottom
+        create_entity_param.position.x = pos_x
 
-            for y = min(p_y + 1, pos_y), max(p_y - 1, pos_y) do
-                local p = pos_x .. "," .. y
-                if not points_placed[p] then
-                    points_placed[p] = true
-                    create_entity_param.position.y = y
-                    create_entity(create_entity_param)
-                end
+        for y = min(p_y + 1, pos_y), max(p_y - 1, pos_y) do
+            local p = pos_x .. "," .. y
+            if not points_placed[p] then
+                points_placed[p] = true
+                create_entity_param.position.y = y
+                create_entity(create_entity_param)
             end
         end
     end
