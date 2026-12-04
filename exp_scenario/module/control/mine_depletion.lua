@@ -153,10 +153,21 @@ local function try_reconstruct_fluid(entity)
     for _, i in pairs(fluidbox_neighbours) do
         for _, e_n in pairs(i) do
             local p = e_n.position
-            table.insert(points, {
-                x = floor(p.x + p.x == max_restriction.lx and 1 or -1),
-                y = floor(p.y + p.y == max_restriction.ly and -1 or 1),
-            })
+            table.insert(
+                points,
+                {
+                    x = floor(
+                        p.x +
+                        (p.x == max_restriction.lx and 1 or 0) +
+                        (p.x == max_restriction.rx and -1 or 0)
+                    ),
+                    y = floor(
+                        p.y +
+                        (p.y == max_restriction.ly and -1 or 0) +
+                        (p.y == max_restriction.ry and 1 or 0)
+                    ),
+                }
+            )
         end
     end
 
