@@ -146,12 +146,10 @@ local function try_reconstruct_fluid(entity)
     local half_tile_width = floor(entity.tile_width / 2)
     local max_restriction = {
         lx = pos_x - half_tile_width,
-        rx = pos_x + half_tile_width,
         ly = pos_y - half_tile_height,
+        rx = pos_x + half_tile_width,
         ry = pos_y + half_tile_height,
     }
-
-    game.print(helpers.table_to_json(max_restriction))
 
     -- points to origin
     for _, i in pairs(fluidbox_neighbours) do
@@ -167,14 +165,8 @@ local function try_reconstruct_fluid(entity)
                 (p_y == max_restriction.ly and 1 or 0) +
                 (p_y == max_restriction.ry and -1 or 0)
 
-            if floor(p.x) ~= p_x or floor(p.y) ~= p_y then
-                game.print(p_x .. "," .. p_y)
-            end
-
             points_placed[p_x .. "," .. p_y] = true
             
-            -- first, align x
-            -- left or right
             if p_x ~= pos_x then
                 create_entity_param.position.y = p_y
 
@@ -186,10 +178,19 @@ local function try_reconstruct_fluid(entity)
                         create_entity(create_entity_param)
                     end
                 end
+
+                create_entity_param.position.x = pos_x
+
+                for y = min(p_y, pos_y), max(p_y, pos_y) do
+                    local pn = pos_x .. "," .. y
+                    if not points_placed[pn] then
+                        points_placed[pn] = true
+                        create_entity_param.position.y = y
+                        create_entity(create_entity_param)
+                    end
+                end
             end
 
-            -- then, align y
-            -- top or bottom
             if p_y ~= pos_y then
                 create_entity_param.position.x = pos_x
 
@@ -198,6 +199,17 @@ local function try_reconstruct_fluid(entity)
                     if not points_placed[pn] then
                         points_placed[pn] = true
                         create_entity_param.position.y = y
+                        create_entity(create_entity_param)
+                    end
+                end
+
+                create_entity_param.position.y = p_y
+
+                for x = min(p_x, pos_x), max(p_x, pos_x) do
+                    local pn = x .. "," .. p_y
+                    if not points_placed[pn] then
+                        points_placed[pn] = true
+                        create_entity_param.position.x = x
                         create_entity(create_entity_param)
                     end
                 end
