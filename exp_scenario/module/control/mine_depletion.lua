@@ -142,6 +142,12 @@ local function try_reconstruct_fluid(entity)
         [pos_x .. "," .. pos_y] = true
     }
 
+    local bounding_box = entity.bounding_box
+    local max_restriction = {
+        lx = bounding_box.left_top.x,
+        ly = bounding_box.left_top.y,
+    }
+
     for _, i in pairs(fluidbox_neighbours) do
         for _, e_n in pairs(i) do
             table.insert(points, e_n.position)
@@ -152,13 +158,15 @@ local function try_reconstruct_fluid(entity)
     for _, p in pairs(points) do
         local p_x = floor(p.x)
         local p_y = floor(p.y)
+        p_x = p_x + p_x == max_restriction.lx and 1 or -1
+        p_y = p_y + p_y == max_restriction.ly and -1 or 1
         points_placed[p_x .. "," .. p_y] = true
 
         -- first, align x
         -- left or right
         create_entity_param.position.y = p_y
 
-        for x = min(p_x + 1, pos_x), max(p_x - 1, pos_x) do
+        for x = min(p_x, pos_x), max(p_x, pos_x) do
             local p = x .. "," .. p_y
             if not points_placed[p] then
                 points_placed[p] = true
@@ -171,7 +179,7 @@ local function try_reconstruct_fluid(entity)
         -- top or bottom
         create_entity_param.position.x = pos_x
 
-        for y = min(p_y + 1, pos_y), max(p_y - 1, pos_y) do
+        for y = min(p_y, pos_y), max(p_y, pos_y) do
             local p = pos_x .. "," .. y
             if not points_placed[p] then
                 points_placed[p] = true
