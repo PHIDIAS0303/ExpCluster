@@ -142,8 +142,8 @@ local function try_reconstruct_fluid(entity)
         [pos_x .. "," .. pos_y] = true
     }
 
-    local half_tile_height = floor(entity.tile_height / 2)
-    local half_tile_width = floor(entity.tile_width / 2)
+    local half_tile_height = ceil(entity.tile_height / 2)
+    local half_tile_width = ceil(entity.tile_width / 2)
     local max_restriction = {
         lx = pos_x - half_tile_width,
         ly = pos_y - half_tile_height,
