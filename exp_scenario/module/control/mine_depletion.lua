@@ -151,19 +151,17 @@ local function try_reconstruct_fluid(entity)
         ry = pos_y + half_tile_height,
     }
 
-    game.print(helpers.table_to_json(max_restriction))
-
     -- points to origin
     for _, i in pairs(fluidbox_neighbours) do
         for _, e_n in pairs(i) do
             local p = e_n.position
             local p_x = floor(p.x)
             local p_y = floor(p.y)
-            game.print(p_x .. "," .. p_y)
             points_placed[p_x .. "," .. p_y] = true
 
             if (p_x == max_restriction.lx or p_x == max_restriction.rx)
             and (p_y ~= max_restriction.ly or p_y ~= max_restriction.ry) then
+                game.print("x")
                 create_entity_param.position.y = p_y
 
                 for x = min(p_x, pos_x) + (max_restriction.lx and 1 or 0), max(p_x, pos_x) + (max_restriction.rx and -1 or 0) do
@@ -187,6 +185,7 @@ local function try_reconstruct_fluid(entity)
                 end
 
             else
+                game.print("y")
                 create_entity_param.position.x = pos_x
 
                 for y = min(p_y, pos_y) + (max_restriction.ly and 1 or 0), max(p_y, pos_y) + (max_restriction.ry and -1 or 0) do
