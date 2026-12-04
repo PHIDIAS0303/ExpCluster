@@ -163,8 +163,8 @@ local function try_reconstruct_fluid(entity)
                     ),
                     y = floor(
                         p.y +
-                        (p.y == max_restriction.ly and -1 or 0) +
-                        (p.y == max_restriction.ry and 1 or 0)
+                        (p.y == max_restriction.ly and 1 or 0) +
+                        (p.y == max_restriction.ry and -1 or 0)
                     ),
                 }
             )
