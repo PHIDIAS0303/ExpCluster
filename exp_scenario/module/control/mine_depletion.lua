@@ -164,8 +164,8 @@ local function try_reconstruct_fluid(entity)
                 (p_x == max_restriction.lx and 1 or 0) +
                 (p_x == max_restriction.rx and -1 or 0)
             p_y = p_y +
-                (p_y == max_restriction.ly and -1 or 0) +
-                (p_y == max_restriction.ry and 1 or 0)
+                (p_y == max_restriction.ly and 1 or 0) +
+                (p_y == max_restriction.ry and -1 or 0)
 
             if floor(p.x) ~= p_x or floor(p.y) ~= p_y then
                 game.print(p_x .. "," .. p_y)
