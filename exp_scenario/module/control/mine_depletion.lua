@@ -157,9 +157,10 @@ local function try_reconstruct_fluid(entity)
             local p_x = floor(p.x)
             local p_y = floor(p.y)
             points_placed[p_x .. "," .. p_y] = true
-            game.print(p_x .. "," .. p_y)
+            
             if (p_x == max_restriction.lx or p_x == max_restriction.rx)
             and not (p_y == max_restriction.ly or p_y == max_restriction.ry) then
+                game.print("x:" .. p_x .. "," .. p_y)
                 create_entity_param.position.y = p_y
 
                 for x = min(p_x, pos_x) + (p_x == max_restriction.lx and 1 or 0), max(p_x, pos_x) + (p_x == max_restriction.rx and -1 or 0) do
@@ -183,6 +184,7 @@ local function try_reconstruct_fluid(entity)
                 end
 
             else
+                game.print("y:" .. p_x .. "," .. p_y)
                 create_entity_param.position.x = pos_x
 
                 for y = min(p_y, pos_y) + (p_y == max_restriction.ly and 1 or 0), max(p_y, pos_y) + (p_y == max_restriction.ry and -1 or 0) do
