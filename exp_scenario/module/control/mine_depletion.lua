@@ -13,7 +13,6 @@ local feature, config = Feature.register("mine_depletion", {
 
 local min = math.min
 local max = math.max
-local ceil = math.ceil
 local floor = math.floor
 
 --- Orders the deconstruction of an entity by its own force
