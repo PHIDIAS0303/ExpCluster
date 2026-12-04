@@ -126,6 +126,7 @@ local function try_reconstruct_fluid(entity)
 
     -- Build pipes if the miner used fluid
     local position = entity.position
+    local surface = entity.surface
     local create_entity_position = { x = position.x, y = position.y }
     local create_entity_param = { name = "entity-ghost", inner_name = "pipe", force = entity.force, position = create_entity_position }
     local create_entity = surface.create_entity
@@ -194,8 +195,7 @@ local function try_deconstruct_miner(entity)
     if prevent_deconstruction(entity) then return end
 
     -- Check if there are any resources remaining for the miner
-    local surface = entity.surface
-    local resources = surface.find_entities_filtered{
+    local resources = entity.surface.find_entities_filtered{
         type = "resource",
         area = entity.mining_area,
     }
