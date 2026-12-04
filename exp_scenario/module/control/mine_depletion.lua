@@ -138,7 +138,9 @@ local function try_reconstruct_fluid(entity)
     if not fluidbox_neighbours then return end
 
     local points = {}
-    local points_placed = {}
+    local points_placed = {
+        [pos_x .. "," .. pos_y] = true
+    }
 
     for _, i in pairs(fluidbox_neighbours) do
         for _, e_n in pairs(i) do
@@ -150,13 +152,14 @@ local function try_reconstruct_fluid(entity)
     for _, p in pairs(points) do
         local p_x = floor(p.x)
         local p_y = floor(p.y)
+        points_placed[p_x .. "," .. p_y] = true
 
         -- first, align x
         if pos_x ~= p_x then
             create_entity_param.position.y = p_y
 
             -- left or right
-            for x = min(p_x, pos_x), max(p_x, pos_x) do
+            for x = min(p_x + 1, pos_x), max(p_x - 1, pos_x) do
                 local p = x .. "," .. p_y
                 if not points_placed[p] then
                     points_placed[p] = true
@@ -170,7 +173,7 @@ local function try_reconstruct_fluid(entity)
         if pos_y ~= p_y then
             create_entity_param.position.x = pos_x
 
-            for y = min(p_y, pos_y), max(p_y, pos_y) do
+            for y = min(p_y + 1, pos_y), max(p_y - 1, pos_y) do
                 local p = pos_x .. "," .. y
                 if not points_placed[p] then
                     points_placed[p] = true
@@ -180,63 +183,6 @@ local function try_reconstruct_fluid(entity)
             end
         end
     end
-
-    --[[
-    -- Find all the entities to connect to
-    local bounding_box = entity.bounding_box
-    local search_area = {
-        { bounding_box.left_top.x - 1, bounding_box.left_top.y - 1 },
-        { bounding_box.right_bottom.x + 1, bounding_box.right_bottom.y + 1 },
-    }
-
-    local entities = surface.find_entities_filtered{ area = search_area, type = { "mining-drill", "pipe", "pipe-to-ground", "infinity-pipe" } }
-    local ghosts = surface.find_entities_filtered{ area = search_area, ghost_type = { "pipe", "pipe-to-ground", "infinity-pipe" } }
-    table.insert_array(entities, ghosts)
-
-    -- Check which directions to add pipes in
-    local pos_x, pos_y, neg_x, neg_y = false, false, false, false
-    for _, other in ipairs(entities) do
-        if (other.position.x > position.x) and (other.position.y == position.y) then
-            pos_x = true
-        elseif (other.position.x < position.x) and (other.position.y == position.y) then
-            neg_x = true
-        elseif (other.position.x == position.x) and (other.position.y > position.y) then
-            pos_y = true
-        elseif (other.position.x == position.x) and (other.position.y < position.y) then
-            neg_y = true
-        end
-    end
-
-    -- Build the pipes
-    if pos_x then
-        create_entity_position.y = floor(position.y)
-        for x = position.x + 1, bounding_box.right_bottom.x do
-            create_entity_position.x = x
-            create_entity(create_entity_param)
-        end
-    end
-    if neg_x then
-        create_entity_position.y = floor(position.y)
-        for x = floor(bounding_box.left_top.x), floor(position.x - 1) do
-            create_entity_position.x = x
-            create_entity(create_entity_param)
-        end
-    end
-    if pos_y then
-        create_entity_position.x = floor(position.x)
-        for y = floor(position.y + 1), floor(bounding_box.right_bottom.y) do
-            create_entity_position.y = y
-            create_entity(create_entity_param)
-        end
-    end
-    if neg_y then
-        create_entity_position.x = floor(position.x)
-        for y = floor(bounding_box.left_top.y), floor(position.y - 1) do
-            create_entity_position.y = y
-            create_entity(create_entity_param)
-        end
-    end
-    ]]
 end
 
 --- Check if a miner should be deconstructed
