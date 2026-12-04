@@ -142,13 +142,13 @@ local function try_reconstruct_fluid(entity)
         [pos_x .. "," .. pos_y] = true
     }
 
-    local half_tile_height = entity.tile_height / 2
-    local half_tile_width = entity.tile_width / 2
+    local half_tile_height = floor(entity.tile_height / 2)
+    local half_tile_width = floor(entity.tile_width / 2)
     local max_restriction = {
-        lx = ceil(pos_x - half_tile_width),
-        rx = floor(pos_x + half_tile_width),
-        ly = ceil(pos_y - half_tile_height),
-        ry = ceil(pos_y + half_tile_height),
+        lx = floor(pos_x) - half_tile_width,
+        rx = floor(pos_x) + half_tile_width,
+        ly = floor(pos_y) - half_tile_height,
+        ry = floor(pos_y) + half_tile_height,
     }
 
     game.print(helpers.table_to_json(max_restriction))
