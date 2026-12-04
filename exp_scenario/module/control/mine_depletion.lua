@@ -149,7 +149,7 @@ local function try_reconstruct_fluid(entity)
         rx = floor(bounding_box.right_bottom.x) + 1,
         ry = floor(bounding_box.right_bottom.y) + 1,
     }
-    game.print(helpers.table_to_json(max_restriction))
+
     -- points to origin
     for _, i in pairs(fluidbox_neighbours) do
         for _, e_n in pairs(i) do
