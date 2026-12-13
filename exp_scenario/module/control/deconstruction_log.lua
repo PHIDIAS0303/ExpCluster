@@ -169,7 +169,6 @@ local function read_ammo_slots(player)
     if not character then return slots end
     local character_ammo = character.get_inventory(defines.inventory.character_ammo)
     if not character_ammo then return slots end
-    local character_ammo = inventory
     for index = 1, #character_ammo do
         local stack = character_ammo[index --[[@as uint]]]
         if stack.valid_for_read then
